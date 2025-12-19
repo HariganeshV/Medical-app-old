@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Medical Chatbot</title>
+    <style>
+        :root {
+            --sab: env(safe-area-inset-bottom);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Lato', sans-serif;
+            background-size: cover;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+            padding-bottom: var(--sab, 0px);
+            color: var(--text-dark);
+        }
+
+        #header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 10px 20px;
+            background-color: rgb(229, 246, 249);
+            z-index: 1000;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        #header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        #header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        #menu-icon {
+            font-size: 24px;
+            cursor: pointer;
+            color: rgb(3, 17, 75);
+        }
+
+        #logo-text {
+            font-size: 24px;
+            font-weight: bold;
+            color: rgb(3, 17, 75);
+            font-family: 'Times New Roman', serif;
+        }
+
+        .notification-wrapper {
+            position: relative;
+            font-size: 24px;
+            cursor: pointer;
+            color: rgb(3, 17, 75);
+        }
+
+        .notification-count {
+            position: absolute;
+            top: -8px;
+            right: -10px;
+            background: red;
+            color: white;
+            font-size: 12px;
+            padding: 2px 6px;
+            border-radius: 50%;
+        }
+
+        .cart-icon {
+            font-size: 24px;
+            cursor: pointer;
+            color: rgb(3, 17, 75);
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -100%;
+            height: 100%;
+            width: 240px;
+            background-color: rgb(3, 13, 55);
+            color: white;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            transition: left 0.3s ease;
+            z-index: 1001;
+            text-align: left;
+        }
+
+        .sidebar.show {
+            left: 0;
+        }
+
+        .sidebar h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .sidebar a {
+            color: white;
+            text-decoration: none;
+            font-size: 1rem;
+            padding: 10px 0;
+            display: block;
+        }
+
+        .sidebar a:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .lang-select {
+            margin: 10px 0;
+            padding: 6px;
+            font-size: 0.95rem;
+            border: none;
+            border-radius: 4px;
+            width: calc(100% - 0px);
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 100%;
+            background-color: rgba(0, 0, 0, 0.4);
+            display: none;
+            z-index: 1000;
+        }
+
+        .overlay.show {
+            display: block;
+        }
+
+        #chatbox {
+            width: 100%;
+            flex-grow: 1;
+            background: rgba(255, 255, 255, 0.6);
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            padding-top: 70px;
+            padding-bottom: 70px;
+        }
+
+        .bot, .user {
+            margin: 10px 15px;
+            padding: 10px 15px;
+            border-radius: 10px;
+            max-width: 80%;
+            animation: fadeIn 0.3s ease-in;
+            word-wrap: break-word;
+        }
+
+        .bot {
+            background-color:rgb(132, 212, 252);
+            align-self: flex-start;
+        }
+
+        .user {
+            background-color: rgb(154, 213, 151);
+            align-self: flex-end;
+            margin-left: auto;
+            text-align: right;
+        }
+
+        .timestamp {
+            font-size: 0.75em;
+            color:rgb(86, 86, 86);
+            margin-top: 5px;
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        #inputArea {
+            width: 100%;
+            display: flex;
+            gap: 8px;
+            padding: 10px 15px;
+            background-color: rgb(229, 246, 249);
+            box-shadow: 0 -2px 5px rgba(0,0,0,0.1);
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            align-items: center;
+            min-height: 50px;
+            padding-bottom: calc(10px + var(--sab, 0px));
+        }
+
+        #input {
+            flex: 1;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid rgb(208, 205, 205);
+            font-size: 15px;
+            min-width: 0;
+        }
+
+        #micBtn, #attachBtn {
+            background: linear-gradient(45deg, rgb(71, 113, 251), rgb(22, 169, 248));
+            border: none;
+            color: white;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            transition: transform 0.2s;
+            flex-shrink: 0;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #micBtn:hover, #attachBtn:hover {
+            transform: scale(1.1);
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        @media (max-width: 600px) {
+            #header {
+                padding: 10px 15px;
+            }
+            #inputArea {
+                padding: 8px 10px;
+                padding-bottom: calc(8px + var(--sab, 0px));
+            }
+            #micBtn, #attachBtn {
+                width: 36px;
+                height: 36px;
+                font-size: 16px;
+            }
+
+            #chatbox {
+                padding-top: 60px;
+                padding-bottom: 60px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div id="header">
+    <div id="header-left">
+        <div id="menu-icon" onclick="toggleSidebar()">☰</div>
+        <div id="logo-text"><b>AI MEDICA</b></div>
+    </div>
+
+    <div id="header-right">
+        <div class="cart-icon" onclick="alert('View cart!')">🛒</div>
+        <div class="notification-wrapper" onclick="window.location.href='notification.html'">
+            🔔<span class="notification-count" id="notificationCount">6</span>
+        </div>
+    </div>
+</div>
+
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+<div class="sidebar" id="sidebar">
+    <h2>AI MEDICA</h2>
+    <a href="homepage.html">Home</a>
+    <select id="language-select" class="lang-select">
+        <option value="en">English</option>
+        <option value="ta">தமிழ்</option>
+        <option value="hi">हिन्दी</option>
+    </select>
+    <a href="consult.html">Consult</a>
+    <a href="pharmacy.html">Pharmacy</a>
+    <a href="diagnostics.html">Diagnostics</a>
+    <a href="#">Blood Bank</a>
+    <a href="chatbot.html">AI Assistant</a>
+    <a href="#">Ambulance Service</a>
+    <a href="#">Contact Us</a>
+    <a href="#">Feedback</a>
+</div>
+
+<div id="chatbox">
+    <div class="bot">
+        Hi ! I'm your medical assistant, Need any help in appointment or in health issues. How can I help?
+        <span class="timestamp" id="init-time"></span>
+    </div>
+</div>
+
+<div id="inputArea">
+    <input id="input" placeholder="Type your question..." onkeydown="handleInput(event)">
+    <label for="fileUpload">
+        <button id="attachBtn">🗂</button>
+    </label>
+    <input type="file" id="fileUpload" onchange="handleFile(event)">
+    <button id="micBtn">🎤</button>
+</div>
+
+<script>
+    let responses = {}; // Will store responses from CSV
+
+    // Function to load CSV data
+    async function loadResponses() {
+        try {
+            const response = await fetch('responses.csv');
+            const csvData = await response.text();
+            const lines = csvData.split('\n').filter(line => line.trim() !== ''); // Filter out empty lines
+
+            // Skip header row and parse data
+            for (let i = 1; i < lines.length; i++) {
+                const parts = lines[i].split(',');
+                if (parts.length === 2) {
+                    const query = parts[0].trim().toLowerCase();
+                    const reply = parts[1].trim();
+                    responses[query] = reply;
+                } else {
+                    console.warn('Skipping malformed CSV line:', lines[i]);
+                }
+            }
+            console.log('Responses loaded:', responses);
+        } catch (error) {
+            console.error('Error loading responses CSV:', error);
+            // Fallback for demo or if CSV fails to load
+            responses = {
+                "hi": "Hello! How can I assist with your health today?",
+                "hello": "Hi there! What would you like help with?",
+                "back pain": "Maintain good posture, apply heat or cold packs, and do gentle stretches.",
+                "sore throat": "Gargle with warm salt water and drink warm fluids like honey-lemon tea.",
+                "stress": "Practice deep breathing, meditation, or take a walk in nature.",
+                "dry skin": "Use a gentle moisturizer and drink plenty of water to stay hydrated.",
+                "eye strain": "Follow the 20-20-20 rule: every 20 minutes, look at something 20 feet away for 20 seconds.",
+                "fatigue": "Get enough sleep, eat balanced meals, and limit screen time before bed.",
+                "fever": "You should rest and stay hydrated. If it persists, consult a doctor.",
+                "headache": "Try taking a break or a mild pain reliever.",
+                "cold": "Stay warm and drink fluids. If severe, you may need a checkup.",
+                "cough": "Stay warm and drink fluids. If severe, you may need a checkup.",
+                "allergies": "Avoid known triggers and take antihistamines if needed.",
+                "toothache": "Rinse with warm salt water and apply a cold compress to reduce swelling.",
+                "dandruff": "Use anti-dandruff shampoo and massage scalp with coconut or tea tree oil.",
+                "muscle cramps": "Stretch the affected area and drink fluids rich in electrolytes.",
+                "ear pain": "Apply a warm compress and avoid inserting anything into the ear.",
+                "acne": "Wash your face twice daily and avoid touching or squeezing pimples.",
+                "appointment": "Sure, I can help schedule one. What day works for you?",
+                "covid": "If you suspect COVID-19, isolate and get tested immediately.",
+                "pain": "Can you tell me where you're experiencing the pain?",
+                "monday": "Slots are there from 8am to 10pm",
+                "tuesday": "Slots are there from 8am to 10pm",
+                "wednesday": "Slots are there from 8am to 10pm",
+                "thrusday": "Slots are there from 8am to 10pm",
+                "friday": "Slots are there from 8am to 10pm",
+                "saturday": "Slots are there from 8am to 10pm",
+                "sunday": "Slots are there from 10am to 3pm",
+                "medicine": "Do you need info on dosage or timing?",
+                "emergency": "In case of emergency, please call your nearest hospital or 112.",
+                "bye": "Take care! Wishing you good health."
+            };
+        }
+    }
+
+    // Call loadResponses when the DOM is fully loaded
+    document.addEventListener('DOMContentLoaded', () => {
+        loadResponses();
+        document.getElementById("init-time").textContent = getTime();
+    });
+
+
+    function getTime() {
+        const now = new Date();
+        return now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function addMessage(msg, sender) {
+        const chatbox = document.getElementById("chatbox");
+        const div = document.createElement("div");
+        div.className = sender;
+        div.textContent = msg;
+
+        const time = document.createElement("span");
+        time.className = "timestamp";
+        time.textContent = getTime();
+        div.appendChild(time);
+
+        chatbox.appendChild(div);
+        chatbox.scrollTop = chatbox.scrollHeight;
+    }
+
+    function handleInput(event) {
+        if (event.key === "Enter") {
+            const input = document.getElementById("input");
+            const userMsg = input.value.trim().toLowerCase();
+            if (!userMsg) return;
+
+            addMessage(userMsg, "user");
+
+            // Look up response from the loaded `responses` object
+            const reply = responses[userMsg] || "I'm sorry, I didn't understand. Try asking about symptoms, appointments, or medicines.";
+            setTimeout(() => addMessage(reply, "bot"), 500);
+
+            input.value = "";
+        }
+    }
+
+    function handleFile(event) {
+        const file = event.target.files[0];
+        if (file) {
+            const size = (file.size / 1024).toFixed(1) + " KB";
+            const type = file.type || "unknown type";
+            addMessage(`🗂 Attached: ${file.name} (${type}, ${size})`, "user");
+            setTimeout(() => addMessage("Thanks! A medical professional will review your document.", "bot"), 500);
+        }
+    }
+
+    document.getElementById("micBtn").onclick = () => {
+        if (!('webkitSpeechRecognition' in window)) {
+            alert("Speech recognition not supported in this browser.");
+            return;
+        }
+
+        const recognition = new webkitSpeechRecognition();
+        recognition.lang = "en-US";
+        recognition.interimResults = false;
+
+        recognition.onresult = (event) => {
+            const transcript = event.results[0][0].transcript;
+            document.getElementById("input").value = transcript;
+            handleInput({ key: "Enter" });
+        };
+
+        recognition.onerror = (event) => {
+            alert("Speech error: " + event.error);
+        };
+
+        recognition.start();
+    };
+
+    function toggleSidebar() {
+        const sidebar = document.getElementById("sidebar");
+        const overlay = document.getElementById("overlay");
+        sidebar.classList.toggle("show");
+        overlay.classList.toggle("show");
+    }
+</script>
+
+</body>
+</html>

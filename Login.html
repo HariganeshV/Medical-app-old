@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Login | AI-Medica</title>
+ 
+  <style>
+    :root {
+      --primary: rgb(5, 5, 71);
+      --background: white;
+      --foreground: black;
+      --glass: rgba(255, 255, 255, 0.1);
+    }
+
+    body.dark {
+      --background: black;
+      --foreground: white;
+      --glass: rgba(255, 255, 255, 0.05);
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: var(--background);
+      color: var(--foreground);
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    .title-container {
+      text-align: center;
+      margin-bottom: 20px;
+      animation: fadeIn 1s ease-in;
+    }
+
+    .title-container h1 {
+      font-size: 36px;
+      color: var(--primary);
+      margin: 0;
+    }
+
+    .title-container p {
+      font-size: 16px;
+      margin-top: 5px;
+    }
+
+    .login-box {
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+      padding: 30px;
+      width: 90%;
+      max-width: 400px;
+      position: relative;
+      animation: fadeIn 1s ease-in;
+    }
+
+    .toggle-theme {
+      position: absolute;
+      top: 12px;
+      left: 16px;
+      cursor: pointer;
+      font-size: 20px;
+    }
+
+    .toggle-password {
+      position: absolute;
+      top: 50%;
+      right: 12px;
+      transform: translateY(-50%);
+      cursor: pointer;
+      font-size: 16px;
+      color: black;
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 12px;
+      right: 16px;
+      font-size: 20px;
+      font-weight: bold;
+      color: rgb(208, 11, 11);
+      cursor: pointer;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .input-icon {
+      position: relative;
+      margin-top: 16px;
+    }
+
+    .input-icon input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid rgb(187, 186, 186);
+      border-radius: 8px;
+      font-size: 16px;
+      background: var(--background);
+      color: var(--foreground);
+      box-sizing: border-box;
+    }
+
+    .forgot-link {
+      text-align: right;
+      font-size: 0.9rem;
+      margin-top: 10px;
+    }
+
+    .forgot-link a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      margin-top: 20px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background-color: rgb(4, 48, 149);
+    }
+
+    .spinner {
+      display: none;
+      margin: auto;
+      border: 4px solidrgb(187, 186, 186);
+      border-top: 4px solid var(--primary);
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      animation: spin 1s linear infinite;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgb(112, 112, 112);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 8px;
+      opacity: 0;
+      transition: opacity 0.3s;
+      z-index: 1000;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    .note {
+      text-align: center;
+      margin: 20px 0 10px;
+    }
+
+    .note a {
+      font-weight: bold;
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    .or-divider {
+      text-align: center;
+      margin: 20px 0;
+    }
+
+    .google-signin {
+      text-align: center;
+      font-weight: bold;
+      color: rgb(34, 34, 216);
+      cursor: pointer;
+    }
+
+    .strength {
+      font-size: 0.9rem;
+      margin-top: 5px;
+      color: gray;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 500px) {
+      .login-box {
+        padding: 20px;
+      }
+
+      h1 {
+        font-size: 28px;
+      }
+
+      button {
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="title-container">
+    <h1>AI-MEDICA</h1>
+    <p>AI-Powered Medical Solutions</p>
+  </div>
+
+  <div class="login-box">
+    <div class="toggle-theme" onclick="toggleTheme()">🌓</div>
+    <span class="close-btn" onclick="closeLogin()">×</span>
+    <h2>Sign In</h2>
+
+    <div class="input-icon">
+      <input type="email" id="email" placeholder="Enter your Gmail" oninput="validateEmail()" />
+    </div>
+
+    <div class="input-icon">
+      <input type="password" id="password" placeholder="Enter password" oninput="checkPasswordStrength()" />
+      <span class="toggle-password" onclick="togglePassword()">👁</span>
+    </div>
+
+    <div class="strength" id="strengthMessage"></div>
+
+    <div class="forgot-link">
+      <a href="#">Forgot password?</a>
+    </div>
+
+    <button onclick="signIn()">Sign In</button>
+    <div class="spinner" id="spinner"></div>
+
+    <p class="note">
+      Don't have an account? <a href="#">Sign up</a>
+    </p>
+
+    <div class="or-divider">OR</div>
+    <div class="google-signin">Sign in with Google</div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    function toggleTheme() {
+      document.body.classList.toggle('dark');
+    }
+
+    function validateEmail() {
+      const email = document.getElementById('email').value.trim();
+      const endsWithGmail = email.endsWith("@gmail.com");
+      const username = email.split("@")[0];
+      const notAllNumbers = !/^\d+$/.test(username);
+      if (!endsWithGmail || !notAllNumbers) {
+        showToast("Email must be a valid Gmail and not all numbers.");
+      }
+    }
+
+    function checkPasswordStrength() {
+      const password = document.getElementById('password').value;
+      const msg = document.getElementById('strengthMessage');
+      if (password.length < 8) {
+        msg.textContent = "Weak: Too short.";
+        msg.style.color = "red";
+      } else if (!/[!@#$%^&*]/.test(password)) {
+        msg.textContent = "Medium: Add special characters.";
+        msg.style.color = "orange";
+      } else if (!/\d/.test(password)) {
+        msg.textContent = "Medium: Add numbers.";
+        msg.style.color = "orange";
+      } else {
+        msg.textContent = "Strong password.";
+        msg.style.color = "green";
+      }
+    }
+
+    function isValidEmail(email) {
+      return email.endsWith("@gmail.com") && !/^\d+$/.test(email.split("@")[0]);
+    }
+
+    function isValidPassword(password) {
+      return (
+        password.length >= 8 &&
+        /[!@#$%^&*]/.test(password) &&
+        /\d/.test(password)
+      );
+    }
+
+    function togglePassword() {
+      const passwordInput = document.getElementById('password');
+      const type =
+        passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+      passwordInput.setAttribute('type', type);
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 3000);
+    }
+
+    function signIn() {
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value.trim();
+      const spinner = document.getElementById('spinner');
+
+      if (!isValidEmail(email)) {
+        showToast("Invalid Gmail address.");
+        return;
+      }
+
+      if (!isValidPassword(password)) {
+        showToast("Password must be 8+ chars with special characters & numbers.");
+        return;
+      }
+
+      spinner.style.display = 'block';
+      setTimeout(() => {
+        spinner.style.display = 'none';
+        window.location.href = 'HomePage.html';
+      }, 2000);
+    }
+
+    function closeLogin() {
+      showToast("Login modal closed.");
+    }
+  </script>
+</body>
+</html>

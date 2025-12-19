@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Book a Test - AI-Medica</title>
+    <style>
+        body {
+            font-family: 'Times New Roman', sans-serif;
+            margin: 0;
+            padding: 40px 20px;
+            background-color: rgb(215, 200, 242);
+            color: rgba(93, 92, 92, 0.899);
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        .form-container {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            max-width: 600px;
+            margin: auto;
+            box-shadow: 0 0 12px rgba(0,0,0,0.1);
+            text-align: left;
+            position: relative; /* Added for back button positioning */
+        }
+        .form-container h2 {
+            text-align: center;
+            color: rgb(0, 72, 255);
+            margin-bottom: 25px;
+        }
+        label {
+            font-weight: bold;
+            display: block;
+            margin-top: 15px;
+        }
+        input, select, textarea {
+            width: calc(100% - 22px);
+            padding: 10px;
+            margin-top: 5px;
+            font-size: 16px;
+            border-radius: 6px;
+            border: 1px solid rgb(204, 204, 204);
+        }
+        textarea {
+            height: 80px;
+            resize: vertical;
+        }
+        .form-container button {
+            background: rgb(0, 72, 255);
+            color: white;
+            border: none;
+            cursor: pointer;
+            margin-top: 20px;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 1.1rem;
+            transition: background 0.2s;
+            width: 100%; /* Make button full width */
+        }
+        .form-container button:hover {
+            background: rgb(3, 65, 153);
+        }
+
+        .test-selection-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .test-checkbox-item {
+            display: flex;
+            align-items: center;
+            background-color: #f0f0f0;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            position: relative; /* For tooltip positioning */
+        }
+
+        .test-checkbox-item:hover {
+            background-color: #e0e0e0;
+        }
+
+        .test-checkbox-item input[type="checkbox"] {
+            margin-right: 8px;
+            width: auto;
+        }
+
+        .selected-tests-summary {
+            background-color: #e6f7ff;
+            border: 1px solid #91d5ff;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+            text-align: left;
+        }
+
+        .selected-tests-summary h3 {
+            color: #0056b3;
+            margin-top: 0;
+            margin-bottom: 10px;
+        }
+
+        .selected-tests-summary ul {
+            list-style-type: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .selected-tests-summary li {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 0.95rem;
+        }
+
+        .selected-tests-summary li span:first-child {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .selected-tests-summary .total-price {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #007bff;
+            border-top: 1px dashed #ccc;
+            padding-top: 10px;
+            margin-top: 10px;
+            text-align: right;
+        }
+
+        .error-message {
+            color: red;
+            font-size: 0.85em;
+            margin-top: 5px;
+            display: block;
+        }
+
+        /* Tooltip styles */
+        .tooltip {
+            visibility: hidden;
+            width: 200px;
+            background-color: #555;
+            color: #fff;
+            text-align: left;
+            border-radius: 6px;
+            padding: 10px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%; /* Position above the test item */
+            left: 50%;
+            margin-left: -100px; /* Center the tooltip */
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 0.85em;
+            line-height: 1.4;
+        }
+
+        .tooltip::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -5px;
+            border-width: 5px;
+            border-style: solid;
+            border-color: #555 transparent transparent transparent;
+        }
+
+        .test-checkbox-item:hover .tooltip {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* Back button styles */
+        .back-button {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: none;
+            border: none;
+            font-size: 2.0rem; /* Increased font size for a bigger arrow */
+            font-weight: bold;
+            cursor: pointer;
+            color: rgb(0, 72, 255);
+            text-decoration: none;
+            padding: 5px;
+            border-radius: 5px;
+            transition: background-color 0.2s;
+        }
+
+        .back-button:hover {
+            background-color: rgba(0, 72, 255, 0.1);
+        }
+    </style>
+</head>
+<body onload="populateTestSelection()">
+    <div class="form-container">
+        <a href="#" class="back-button" onclick="history.back(); return false;">&#8592;</a>
+        <h2>Book a Test at Home</h2>
+
+        <label for="name">Full Name:</label>
+        <input type="text" id="name" placeholder="Enter your name" required>
+        <span class="error-message" id="nameError"></span>
+
+        <label for="dob">Date of Birth:</label>
+        <input type="date" id="dob" required onchange="calculateAgeFromDob()">
+        <span class="error-message" id="dobError"></span>
+
+        <label for="age">Age:</label>
+        <input type="number" id="age" min="0" max="120" placeholder="Enter your age" required readonly>
+        <span class="error-message" id="ageError"></span>
+
+        <label for="gender">Gender:</label>
+        <select id="gender" required>
+            <option value="">Select gender</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+        </select>
+        <span class="error-message" id="genderError"></span>
+
+        <label>Select Test(s):</label>
+        <div class="test-selection-grid" id="testSelectionGrid"></div>
+        <span class="error-message" id="testsError"></span>
+
+        <div class="selected-tests-summary">
+            <h3>Selected Tests</h3>
+            <ul id="selectedTestsList"></ul>
+            <div class="total-price" id="cartTotalPrice">Total: ₹0.00</div>
+        </div>
+
+        <label for="pickupTime">Pickup Time:</label>
+        <input type="datetime-local" id="pickupTime" required>
+        <span class="error-message" id="pickupTimeError"></span>
+
+        <label for="address">Address:</label>
+        <textarea id="address" rows="3" placeholder="Enter your full address" required></textarea>
+        <span class="error-message" id="addressError"></span>
+
+        <label for="phone">Phone Number:</label>
+        <input type="tel" id="phone" pattern="[0-9]{10}" maxlength="10" placeholder="10-digit phone number" required>
+        <span class="error-message" id="phoneError"></span>
+
+        <button id="proceedButton">Proceed to Review</button>
+    </div>
+
+    <script>
+        let currentCart = [];
+
+        const testData = {
+            "Full Body Checkup": {
+                prep: "Fasting for 10-12 hours required.",
+                time: "Results in 24-48 hours.",
+                params: ["Hemoglobin", "Cholesterol", "Blood Sugar", "Liver & Kidney Function", "Vitamin D & B12"],
+                sample: "Blood and Urine",
+                price: 1999.00
+            },
+            "Diabetes": {
+                prep: "Fasting 8 hours prior.",
+                time: "Within 12-24 hours.",
+                params: ["Fasting Blood Sugar", "Postprandial Sugar", "HbA1c"],
+                sample: "Blood",
+                price: 450.00
+            },
+            "Thyroid": {
+                prep: "No special preparation.",
+                time: "24 hours.",
+                params: ["TSH", "T3", "T4"],
+                sample: "Blood",
+                price: 600.00
+            },
+            "Liver": {
+                prep: "Fasting preferred. Avoid alcohol 24 hrs before.",
+                time: "24-36 hours.",
+                params: ["SGPT", "SGOT", "Bilirubin", "ALP"],
+                sample: "Blood",
+                price: 800.00
+            },
+            "Kidney": {
+                prep: "No special preparation.",
+                time: "24 hours.",
+                params: ["Creatinine", "Urea", "eGFR", "Urine Routine"],
+                sample: "Blood & Urine",
+                price: 750.00
+            },
+            "Heart": {
+                prep: "Avoid caffeine before test.",
+                time: "Same day or next day.",
+                params: ["Cholesterol", "Troponin", "ECG"],
+                sample: "Blood",
+                price: 1200.00
+            }
+        };
+
+        function populateTestSelection() {
+            const grid = document.getElementById("testSelectionGrid");
+            grid.innerHTML = '';
+            for (const testName in testData) {
+                const testInfo = testData[testName];
+                const price = testInfo.price.toFixed(2);
+
+                const label = document.createElement("label");
+                label.className = "test-checkbox-item";
+                label.innerHTML = `
+                    <input type="checkbox" value="${testName}" data-price="${price}">
+                    ${testName} (₹${price})
+                    <div class="tooltip">
+                        <strong>Preparation:</strong> ${testInfo.prep}<br>
+                        <strong>Results Time:</strong> ${testInfo.time}<br>
+                        <strong>Parameters:</strong> ${testInfo.params.join(", ")}<br>
+                        <strong>Sample:</strong> ${testInfo.sample}
+                    </div>
+                `;
+                label.querySelector('input[type="checkbox"]').addEventListener('change', (event) => handleTestSelection(event.target));
+                grid.appendChild(label);
+            }
+        }
+
+        function handleTestSelection(checkbox) {
+            const testName = checkbox.value;
+            const testPrice = parseFloat(checkbox.dataset.price);
+            if (checkbox.checked) {
+                currentCart.push({ name: testName, price: testPrice });
+            } else {
+                currentCart = currentCart.filter(item => item.name !== testName);
+            }
+            updateSelectedTestsDisplay();
+            validateTestsSelection(); // Validate whenever selection changes
+        }
+
+        function updateSelectedTestsDisplay() {
+            const list = document.getElementById("selectedTestsList");
+            const total = document.getElementById("cartTotalPrice");
+            list.innerHTML = '';
+            let totalPrice = 0;
+            currentCart.forEach(test => {
+                totalPrice += test.price;
+                const li = document.createElement("li");
+                li.innerHTML = `<span>${test.name}</span><span>₹${test.price.toFixed(2)}</span>`;
+                list.appendChild(li);
+            });
+            total.textContent = `Total: ₹${totalPrice.toFixed(2)}`;
+        }
+
+        function calculateAgeFromDob() {
+            const dobInput = document.getElementById("dob");
+            const ageInput = document.getElementById("age");
+            const dobError = document.getElementById("dobError");
+
+            if (!dobInput.value) {
+                ageInput.value = '';
+                dobError.textContent = "Please enter your Date of Birth.";
+                return;
+            }
+
+            const dob = new Date(dobInput.value);
+            const today = new Date();
+            let age = today.getFullYear() - dob.getFullYear();
+            const m = today.getMonth() - dob.getMonth();
+            if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) {
+                age--;
+            }
+
+            if (age < 0 || age > 120) {
+                ageInput.value = '';
+                dobError.textContent = "Invalid Date of Birth or age out of range.";
+                return false;
+            }
+
+            ageInput.value = age;
+            dobError.textContent = ""; // Clear error
+            return true;
+        }
+
+        function validateForm() {
+            let isValid = true;
+
+            const name = document.getElementById("name");
+            const dob = document.getElementById("dob");
+            const age = document.getElementById("age");
+            const gender = document.getElementById("gender");
+            const pickupTime = document.getElementById("pickupTime");
+            const address = document.getElementById("address");
+            const phone = document.getElementById("phone");
+
+            // Clear previous errors
+            document.querySelectorAll('.error-message').forEach(span => span.textContent = '');
+
+            if (name.value.trim() === "") {
+                document.getElementById("nameError").textContent = "Full Name is required.";
+                isValid = false;
+            }
+
+            if (!calculateAgeFromDob()) { // This also handles DOB validation
+                isValid = false;
+            }
+
+            if (gender.value === "") {
+                document.getElementById("genderError").textContent = "Gender is required.";
+                isValid = false;
+            }
+
+            if (currentCart.length === 0) {
+                document.getElementById("testsError").textContent = "Please select at least one test.";
+                isValid = false;
+            }
+
+            if (pickupTime.value === "") {
+                document.getElementById("pickupTimeError").textContent = "Pickup Time is required.";
+                isValid = false;
+            } else {
+                const selectedTime = new Date(pickupTime.value);
+                const now = new Date();
+                // Chennai (IST) is UTC+5:30. Adjust now to Chennai's current time.
+                // The getTimezoneOffset() gives the difference in minutes between UTC and local time.
+                // We add it to compensate for the local timezone, then add the IST offset.
+                const offsetChennai = 5.5 * 60 * 60 * 1000; // IST is UTC+5:30
+                const nowIST = new Date(now.getTime() + offsetChennai + (now.getTimezoneOffset() * 60 * 1000));
+
+
+                if (selectedTime < nowIST) {
+                    document.getElementById("pickupTimeError").textContent = "Pickup time cannot be in the past.";
+                    isValid = false;
+                }
+            }
+
+            if (address.value.trim() === "") {
+                document.getElementById("addressError").textContent = "Address is required.";
+                isValid = false;
+            }
+
+            if (!/^[0-9]{10}$/.test(phone.value)) {
+                document.getElementById("phoneError").textContent = "Please enter a valid 10-digit phone number.";
+                isValid = false;
+            }
+
+            return isValid;
+        }
+
+        function proceedToReview() {
+            if (!validateForm()) {
+                alert("Please correct the errors in the form before proceeding.");
+                return;
+            }
+
+            // No longer adding to local storage here.
+            // This is just preparing data for the review page.
+            const newBookingDetails = {
+                name: document.getElementById("name").value,
+                dob: document.getElementById("dob").value,
+                age: document.getElementById("age").value,
+                gender: document.getElementById("gender").value,
+                tests: currentCart, // Changed from selectedTests to tests for consistency
+                totalPrice: currentCart.reduce((sum, test) => sum + test.price, 0),
+                pickupTime: document.getElementById("pickupTime").value,
+                address: document.getElementById("address").value,
+                phone: document.getElementById("phone").value,
+                // bookingDate and status will be added on review.html upon confirmation
+            };
+
+            // Store form data in sessionStorage (for the review page)
+            sessionStorage.setItem('bookingData', JSON.stringify(newBookingDetails));
+
+            // Redirect to the review page
+            window.location.href = 'review.html';
+        }
+
+        // Add event listener for the proceed button
+        document.getElementById("proceedButton").addEventListener('click', proceedToReview);
+
+        // Add event listeners for instant validation (optional, can be done on blur or input)
+        document.getElementById("name").addEventListener('blur', () => {
+            if (document.getElementById("name").value.trim() === "") {
+                document.getElementById("nameError").textContent = "Full Name is required.";
+            } else {
+                document.getElementById("nameError").textContent = "";
+            }
+        });
+        document.getElementById("gender").addEventListener('change', () => {
+            if (document.getElementById("gender").value === "") {
+                document.getElementById("genderError").textContent = "Gender is required.";
+            } else {
+                document.getElementById("genderError").textContent = "";
+            }
+        });
+        document.getElementById("pickupTime").addEventListener('change', () => {
+            const pickupTime = document.getElementById("pickupTime");
+            const selectedTime = new Date(pickupTime.value);
+            const now = new Date();
+            const offsetChennai = 5.5 * 60 * 60 * 1000; // IST is UTC+5:30
+            const nowIST = new Date(now.getTime() + offsetChennai + (now.getTimezoneOffset() * 60 * 1000));
+
+            if (pickupTime.value === "") {
+                document.getElementById("pickupTimeError").textContent = "Pickup Time is required.";
+            } else if (selectedTime < nowIST) {
+                document.getElementById("pickupTimeError").textContent = "Pickup time cannot be in the past.";
+            } else {
+                document.getElementById("pickupTimeError").textContent = "";
+            }
+        });
+        document.getElementById("address").addEventListener('blur', () => {
+            if (document.getElementById("address").value.trim() === "") {
+                document.getElementById("addressError").textContent = "Address is required.";
+            } else {
+                document.getElementById("addressError").textContent = "";
+            }
+        });
+        document.getElementById("phone").addEventListener('input', () => {
+            const phoneInput = document.getElementById("phone");
+            if (!/^[0-9]{10}$/.test(phoneInput.value) && phoneInput.value.length > 0) {
+                document.getElementById("phoneError").textContent = "Please enter a valid 10-digit phone number.";
+            } else {
+                document.getElementById("phoneError").textContent = "";
+            }
+        });
+
+        function validateTestsSelection() {
+            if (currentCart.length === 0) {
+                document.getElementById("testsError").textContent = "Please select at least one test.";
+            } else {
+                document.getElementById("testsError").textContent = "";
+            }
+        }
+    </script>
+</body>
+</html>

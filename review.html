@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Booking Summary - AI-Medica</title>
+    <style>
+        body {
+            font-family: 'Times New Roman', serif;
+            margin: 0;
+            padding: 40px 20px;
+            background-color: rgb(215, 200, 242);
+            color: rgba(93, 92, 92, 0.899);
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        .summary-container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 650px;
+            margin: auto;
+            box-shadow: 0 0 15px rgba(0,0,0,0.15);
+            text-align: left;
+            position: relative;
+        }
+        .summary-container h2 {
+            text-align: center;
+            color: rgb(0, 94, 255);
+            margin-bottom: 30px;
+            font-size: 1.8rem;
+        }
+
+        .summary-details p {
+            margin: 8px 0;
+            font-size: 1em;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 5px;
+            border-bottom: 1px dotted #e0e0e0;
+        }
+        .summary-details p:last-of-type {
+            border-bottom: none;
+        }
+        .summary-details p strong {
+            color: rgb(0, 94, 255);
+            min-width: 120px;
+            display: inline-block;
+            flex-shrink: 0;
+            font-weight: 500;
+        }
+        .summary-details p span {
+            text-align: right;
+            flex-grow: 1;
+        }
+
+        .summary-section {
+            background-color: #f8faff;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 25px;
+            margin-bottom: 25px;
+            border: 1px solid #e0e0e0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .summary-section h3 {
+            color: rgb(0, 94, 255);
+            margin-top: 0;
+            margin-bottom: 15px;
+            text-align: left;
+            font-size: 1.3rem;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 10px;
+        }
+
+        .summary-tests-list {
+            list-style-type: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .summary-tests-list li {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 1em;
+            padding-bottom: 5px;
+            border-bottom: 1px dotted rgba(0,0,0,0.1);
+        }
+        .summary-tests-list li:last-child {
+            border-bottom: none;
+        }
+        .summary-tests-list li span:first-child {
+            font-weight: normal;
+            color: rgba(93, 92, 92, 0.899);
+        }
+        .summary-tests-list li span:last-child {
+            font-weight: bold;
+            color: #28a745;
+        }
+
+        .total-price {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #28a745;
+            border-top: 2px solid #e0e0e0;
+            padding-top: 15px;
+            margin-top: 15px;
+            text-align: right;
+        }
+
+        .payment-options {
+            background-color: #f8faff;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .payment-options h3 {
+            margin-top: 0;
+            margin-bottom: 20px;
+            color: rgb(0, 94, 255);
+            text-align: left;
+            font-size: 1.3rem;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 10px;
+        }
+
+        .payment-options label {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            font-weight: normal;
+            cursor: pointer;
+            font-size: 1.05em;
+            color: rgba(93, 92, 92, 0.899);
+            padding: 8px 0;
+            border-bottom: 1px dotted #e0e0e0;
+        }
+        .payment-options label:last-child {
+            border-bottom: none;
+        }
+
+        .payment-options input[type="radio"] {
+            margin-right: 15px;
+            accent-color: rgb(0, 94, 255);
+            transform: scale(1.3);
+            flex-shrink: 0;
+        }
+
+        .button-group {
+            text-align: center;
+            margin-top: 30px;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .button-group button {
+            background: rgb(0, 94, 255);
+            color: white;
+            border: none;
+            cursor: pointer;
+            padding: 12px 25px;
+            border-radius: 6px;
+            font-size: 1.1rem;
+            transition: background 0.2s ease, transform 0.1s ease;
+            flex-grow: 1;
+            max-width: 250px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .button-group button:hover {
+            background: #0056b3;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(0,0,0,0.15);
+        }
+
+        .button-group button#editButton {
+            background: #6c757d;
+        }
+        .button-group button#editButton:hover {
+            background: #5a6268;
+        }
+
+        .back-button {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: none;
+            border: none;
+            font-size: 2.0rem;
+            font-weight: bold;
+            cursor: pointer;
+            color: rgb(0, 94, 255);
+            text-decoration: none;
+            padding: 5px;
+            border-radius: 5px;
+            transition: background-color 0.2s;
+        }
+
+        .back-button:hover {
+            background-color: rgba(0, 72, 255, 0.1);
+        }
+    </style>
+</head>
+<body onload="displayBookingSummary()">
+    <div class="summary-container">
+        <a href="#" class="back-button" onclick="history.back(); return false;">&#8592;</a>
+        <h2>Booking Summary</h2>
+
+        <div class="summary-details" id="summaryDetails">
+            <p><strong>Name:</strong> <span id="summaryName"></span></p>
+            <p><strong>Date of Birth:</strong> <span id="summaryDob"></span></p>
+            <p><strong>Age:</strong> <span id="summaryAge"></span></p>
+            <p><strong>Gender:</strong> <span id="summaryGender"></span></p>
+            <p><strong>Pickup Time:</strong> <span id="summaryPickupTime"></span></p>
+            <p><strong>Address:</strong> <span id="summaryAddress"></span></p>
+            <p><strong>Phone:</strong> <span id="summaryPhone"></span></p>
+        </div>
+
+        <div class="summary-section">
+            <h3>Selected Tests</h3>
+            <ul class="summary-tests-list" id="summaryTestsList"></ul>
+            <div class="total-price" id="summaryTotalPrice"></div>
+        </div>
+
+        <div class="payment-options">
+            <h3>Choose Payment Method</h3>
+            <label>
+                <input type="radio" name="paymentMethod" value="online" checked> Online Payment (Credit Card/UPI/Net Banking)
+            </label>
+            <label>
+                <input type="radio" name="paymentMethod" value="cash_on_pickup"> Cash on Pickup
+            </label>
+        </div>
+
+        <div class="button-group">
+            <button id="editButton">Edit Details</button>
+            <button id="confirmPaymentButton">Confirm Booking & Pay</button>
+        </div>
+    </div>
+
+    <script>
+        function addNewBooking(newBooking) {
+            let bookings = JSON.parse(localStorage.getItem('userBookings')) || [];
+            bookings.push(newBooking);
+            localStorage.setItem('userBookings', JSON.stringify(bookings));
+        }
+
+        function displayBookingSummary() {
+            const bookingDataString = sessionStorage.getItem('bookingData');
+
+            if (!bookingDataString) {
+                alert("No booking data found. Please fill out the form.");
+                window.location.href = 'bookatest.html';
+                return;
+            }
+
+            const bookingData = JSON.parse(bookingDataString);
+
+            document.getElementById('summaryName').textContent = bookingData.name;
+            document.getElementById('summaryDob').textContent = bookingData.dob;
+            document.getElementById('summaryAge').textContent = bookingData.age;
+            document.getElementById('summaryGender').textContent = bookingData.gender;
+
+            const pickupDateTime = new Date(bookingData.pickupTime);
+            document.getElementById('summaryPickupTime').textContent = pickupDateTime.toLocaleString('en-IN', {
+                year: 'numeric', month: 'short', day: 'numeric',
+                hour: '2-digit', minute: '2-digit', hour12: true
+            });
+            document.getElementById('summaryAddress').textContent = bookingData.address;
+            document.getElementById('summaryPhone').textContent = bookingData.phone;
+
+            const testsList = document.getElementById('summaryTestsList');
+            let totalPrice = 0;
+
+            bookingData.tests.forEach(test => {
+                const listItem = document.createElement('li');
+                listItem.innerHTML = `<span>${test.name}</span><span>₹${test.price.toFixed(2)}</span>`;
+                testsList.appendChild(listItem);
+                totalPrice += test.price;
+            });
+
+            document.getElementById('summaryTotalPrice').textContent = `Total: ₹${totalPrice.toFixed(2)}`;
+
+            document.getElementById('editButton').addEventListener('click', () => {
+                window.location.href = 'bookatest.html';
+            });
+
+            document.getElementById('confirmPaymentButton').addEventListener('click', () => {
+                const selectedPaymentMethod = document.querySelector('input[name="paymentMethod"]:checked').value;
+                const bookingId = Date.now().toString() + Math.floor(Math.random() * 1000);
+
+                const finalBooking = {
+                    ...bookingData,
+                    id: bookingId,
+                    totalPrice: totalPrice,
+                    paymentMethod: selectedPaymentMethod,
+                    bookingDate: new Date().toLocaleDateString('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' }),
+                    status: 'Confirmed'
+                };
+
+                addNewBooking(finalBooking);
+                sessionStorage.removeItem('bookingData');
+                window.location.href = 'thankyou.html';
+            });
+        }
+    </script>
+</body>
+</html>

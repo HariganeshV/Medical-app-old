@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Booking History - AI-Medica</title>
+    <style>
+        /* General Body Styles */
+        body {
+            font-family: 'Times New Roman', sans-serif;
+            margin: 0;
+            padding: 40px 20px;
+            background-color: rgb(215, 200, 242);
+            color: rgba(93, 92, 92, 0.899);
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        /* Main History Container */
+        .history-container {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            max-width: 900px;
+            margin: auto;
+            box-shadow: 0 0 12px rgba(0,0,0,0.1);
+            text-align: left;
+            position: relative;
+        }
+
+        .history-container h2 {
+            text-align: center;
+            color: rgb(0, 94, 255);
+            margin-bottom: 25px;
+        }
+
+        /* --- Section for Selectable Booking Actions --- */
+        .booking-select-section {
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed #ccc;
+        }
+
+        .booking-select-section label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: #495057;
+        }
+
+        .booking-select-section select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            font-size: 1rem;
+            box-sizing: border-box;
+            margin-bottom: 15px;
+        }
+
+        .action-buttons-for-selected {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .action-buttons-for-selected button {
+            padding: 10px 15px;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            border: none;
+            transition: background-color 0.2s, opacity 0.2s;
+            flex: 1; /* Distribute space evenly */
+            max-width: 180px; /* Limit button width */
+        }
+
+        .action-buttons-for-selected button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .action-buttons-for-selected .view-selected-btn {
+            background-color: #007bff;
+            color: white;
+        }
+        .action-buttons-for-selected .view-selected-btn:hover:not(:disabled) {
+            background-color: #0056b3;
+        }
+
+        .action-buttons-for-selected .delete-selected-btn {
+            background-color: #dc3545;
+            color: white;
+        }
+        .action-buttons-for-selected .delete-selected-btn:hover:not(:disabled) {
+            background-color: #c82333;
+        }
+
+        #selectedBookingDetailsDisplay {
+            margin-top: 15px;
+            padding: 15px;
+            border: 1px dashed #cfe2ff;
+            background-color: #e7f3ff;
+            border-radius: 8px;
+            display: none; /* Initially hidden */
+            text-align: left;
+            color: #004085;
+        }
+        #selectedBookingDetailsDisplay p { margin: 5px 0; }
+        #selectedBookingDetailsDisplay strong { color: #0056b3; }
+        #selectedBookingDetailsDisplay ul {
+            list-style-type: none;
+            padding: 0;
+            margin: 10px 0 0 0;
+            border-top: 1px dashed #b8daff;
+            padding-top: 10px;
+        }
+        #selectedBookingDetailsDisplay ul li {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9em;
+            padding: 2px 0;
+        }
+
+        /* --- Section for All Booking History List (below the selectable area) --- */
+        .history-list-title {
+            text-align: center;
+            color: #495057;
+            margin-top: 30px;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+
+        .booking-item-card { /* Card display for each booking in the overview list */
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            background-color: #f9f9f9;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            position: relative;
+        }
+
+        .booking-item-card.cancelled {
+            background-color: #ffe6e6; /* Light red for cancelled */
+            border-color: #ffb3b3;
+        }
+
+        .booking-item-card.rescheduled {
+            background-color: #fffacd; /* Light yellow for rescheduled */
+            border-color: #ffe066;
+        }
+
+        .booking-item-card h3 {
+            margin-top: 0;
+            color: #0056b3;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+
+        .booking-item-card h3 .status {
+            font-size: 0.9em;
+            font-weight: bold;
+            padding: 4px 8px;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+        /* Status colors */
+        .booking-item-card h3 .status.Confirmed { background-color: #d4edda; color: #155724; }
+        .booking-item-card h3 .status.Rescheduled { background-color: #fff3cd; color: #856404; }
+        .booking-item-card h3 .status.Cancelled { background-color: #f8d7da; color: #721c24; }
+
+        .booking-item-card p {
+            margin: 5px 0;
+            font-size: 0.95rem;
+        }
+
+        .booking-item-card ul {
+            list-style-type: none;
+            padding: 0;
+            margin: 10px 0 0 0;
+            border-top: 1px dashed #eee;
+            padding-top: 10px;
+        }
+
+        .booking-item-card ul li {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9em;
+            padding: 2px 0;
+        }
+
+        .no-bookings {
+            text-align: center;
+            color: #6c757d;
+            padding: 30px;
+            border: 1px dashed #ccc;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        /* --- General Buttons --- */
+        /* Back to previous page in browser history */
+        .back-button {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: none;
+            border: none;
+            font-size: 2.0rem;
+            font-weight: bold;
+            cursor: pointer;
+            color: rgb(0, 72, 255);
+            text-decoration: none;
+            padding: 5px;
+            border-radius: 5px;
+            transition: background-color 0.2s;
+        }
+
+        .back-button:hover {
+            background-color: rgba(0, 72, 255, 0.1);
+        }
+
+        /* Button to clear all history */
+        .clear-history-button {
+            background-color: #f44336; /* Red color */
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 10px 20px;
+            margin-top: 30px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.2s;
+            display: block;
+            width: fit-content;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .clear-history-button:hover {
+            background-color: #d32f2f; /* Darker red on hover */
+        }
+
+        /* Undo Button Styles */
+        .undo-button {
+            background-color: #28a745; /* Green */
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 10px 20px;
+            margin-top: 20px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.2s;
+            display: none; /* Hidden by default */
+            width: fit-content;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .undo-button:hover {
+            background-color: #218838; /* Darker green */
+        }
+
+        /* Back to Diagnosis Button */
+        .back-to-diagnosis-button {
+            background-color: #6c757d; /* Grey/Utility color */
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 10px 20px;
+            margin-top: 20px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.2s;
+            display: block;
+            width: fit-content;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .back-to-diagnosis-button:hover {
+            background-color: #5a6268; /* Darker grey */
+        }
+    </style>
+</head>
+<body onload="loadBookingsForHistoryAndSelect()">
+    <div class="history-container">
+        <a href="#" class="back-button" onclick="history.back(); return false;">&#8592;</a>
+        <h2>Your Booking History</h2>
+
+        <div class="booking-select-section">
+            <label for="bookingSelect">Select a Booking to View/Delete:</label>
+            <select id="bookingSelect" onchange="displaySelectedBookingDetails()">
+                <option value="">-- Select a Booking --</option>
+            </select>
+
+            <div class="action-buttons-for-selected">
+                <button class="view-selected-btn" id="viewSelectedBtn" onclick="toggleSelectedBookingDetails()" disabled>View Details</button>
+                <button class="delete-selected-btn" id="deleteSelectedBtn" onclick="deleteSelectedBooking()" disabled>Delete Selected</button>
+            </div>
+
+            <div id="selectedBookingDetailsDisplay">
+                </div>
+            <button class="undo-button" id="undoDeleteBtn" onclick="undoLastDeletion()">Undo Last Delete</button>
+        </div>
+
+
+        <h3 class="history-list-title">All Bookings Overview</h3>
+        <div id="allBookingHistoryList">
+            <p class="no-bookings">Loading booking history...</p>
+        </div>
+
+        <button class="clear-history-button" onclick="clearAllBookingHistory()">Clear All History</button>
+
+        <button class="back-to-diagnosis-button" onclick="window.location.href='diagnostics.html'">Back to Diagnosis</button>
+    </div>
+
+<script>
+    let allBookings = []; // Stores all bookings from localStorage
+    let lastDeletedBooking = null; // Stores the last booking deleted for undo functionality
+
+    /**
+     * Loads all bookings from localStorage and initializes the UI.
+     * Checks for a last deleted booking to enable/disable the undo button.
+     */
+    function loadBookingsForHistoryAndSelect() {
+        allBookings = JSON.parse(localStorage.getItem('userBookings')) || [];
+        lastDeletedBooking = JSON.parse(localStorage.getItem('lastDeletedBooking')) || null; // Load the last deleted booking
+
+        // Populate the dropdown (for view/delete single)
+        populateBookingSelectDropdown();
+
+        // Display all bookings in the list below
+        displayAllBookingHistoryCards();
+
+        // Initial state for action buttons and details display
+        document.getElementById('viewSelectedBtn').disabled = true;
+        document.getElementById('deleteSelectedBtn').disabled = true;
+        document.getElementById('selectedBookingDetailsDisplay').style.display = 'none';
+        document.getElementById('selectedBookingDetailsDisplay').innerHTML = '';
+        document.querySelector('.clear-history-button').style.display = allBookings.length > 0 ? 'block' : 'none';
+
+        // Set initial visibility of the undo button
+        updateUndoButtonVisibility();
+    }
+
+    /**
+     * Updates the visibility of the undo button based on `lastDeletedBooking`.
+     */
+    function updateUndoButtonVisibility() {
+        const undoBtn = document.getElementById('undoDeleteBtn');
+        if (lastDeletedBooking) {
+            undoBtn.style.display = 'block';
+        } else {
+            undoBtn.style.display = 'none';
+        }
+    }
+
+    /**
+     * Populates the dropdown menu with all bookings.
+     */
+    function populateBookingSelectDropdown() {
+        const selectElement = document.getElementById('bookingSelect');
+        selectElement.innerHTML = '<option value="">-- Select a Booking --</option>'; // Reset dropdown
+
+        if (allBookings.length === 0) {
+            const option = document.createElement('option');
+            option.value = '';
+            option.disabled = true;
+            option.innerText = 'No bookings available.';
+            selectElement.appendChild(option);
+        } else {
+            // Sort for dropdown by pickup time (most recent first)
+            const sortedForSelect = [...allBookings].sort((a, b) => new Date(b.pickupTime) - new Date(a.pickupTime));
+            sortedForSelect.forEach(booking => {
+                const option = document.createElement('option');
+                option.value = booking.id;
+                const pickupDateTime = new Date(booking.pickupTime);
+                option.innerText = `${pickupDateTime.toLocaleDateString('en-IN', {day: '2-digit', month: '2-digit', year: 'numeric'})} ${pickupDateTime.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true })} - ${booking.name} - Status: ${booking.status}`;
+                selectElement.appendChild(option);
+            });
+        }
+        selectElement.value = ''; // Ensure nothing is selected initially
+    }
+
+    /**
+     * Displays details of the selected booking from the dropdown.
+     * Enables/disables action buttons based on selection.
+     */
+    function displaySelectedBookingDetails() {
+        const selectElement = document.getElementById('bookingSelect');
+        const selectedBookingId = selectElement.value;
+        const detailsDisplayDiv = document.getElementById('selectedBookingDetailsDisplay');
+        const viewBtn = document.getElementById('viewSelectedBtn');
+        const deleteBtn = document.getElementById('deleteSelectedBtn');
+
+        // Reset display and buttons
+        detailsDisplayDiv.style.display = 'none';
+        detailsDisplayDiv.innerHTML = '';
+        viewBtn.textContent = 'View Details'; // Reset view button text
+
+        // If no booking is selected, disable buttons and clear display
+        if (!selectedBookingId) {
+            viewBtn.disabled = true;
+            deleteBtn.disabled = true;
+            return;
+        }
+
+        // If a booking is selected, find it and enable buttons
+        const booking = allBookings.find(b => b.id === selectedBookingId);
+        if (booking) {
+            viewBtn.disabled = false;
+            deleteBtn.disabled = false;
+        } else {
+            // This case should ideally not happen if data is consistent, but for robustness:
+            viewBtn.disabled = true;
+            deleteBtn.disabled = true;
+            alert('Selected booking details not found. Please refresh the page.');
+        }
+    }
+
+    /**
+     * Toggles the visibility of the selected booking's details in the dedicated display area.
+     */
+    function toggleSelectedBookingDetails() {
+        const selectElement = document.getElementById('bookingSelect');
+        const selectedBookingId = selectElement.value;
+        const detailsDisplayDiv = document.getElementById('selectedBookingDetailsDisplay');
+        const viewBtn = document.getElementById('viewSelectedBtn');
+
+        if (!selectedBookingId) {
+            alert('Please select a booking first.');
+            return;
+        }
+
+        const booking = allBookings.find(b => b.id === selectedBookingId);
+        if (!booking) {
+            alert('Selected booking details not found. Please refresh the page.');
+            return;
+        }
+
+        if (detailsDisplayDiv.style.display === 'none' || detailsDisplayDiv.innerHTML === '') {
+            const pickupDateTime = new Date(booking.pickupTime);
+            const bookingDateTime = new Date(booking.bookingDate);
+            const testsHtml = booking.tests.map(test => `<li><span>${test.name}</span><span>₹${test.price ? test.price.toFixed(2) : '0.00'}</span></li>`).join('');
+
+            detailsDisplayDiv.innerHTML = `
+                <p><strong>Booking ID:</strong> ${booking.id || 'N/A'}</p>
+                <p><strong>Name:</strong> ${booking.name}</p>
+                <p><strong>Tests:</strong></p>
+                <ul>${testsHtml}</ul>
+                <p><strong>Total Price:</strong> ₹${booking.totalPrice ? booking.totalPrice.toFixed(2) : '0.00'}</p>
+                <p><strong>Scheduled For:</strong> ${pickupDateTime.toLocaleString('en-IN', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true })}</p>
+                <p><strong>Address:</strong> ${booking.address}</p>
+                <p><strong>Phone:</strong> ${booking.phone || 'N/A'}</p>
+                <p><strong>Booked On:</strong> ${bookingDateTime.toLocaleDateString('en-IN')}</p>
+                <p><strong>Status:</strong> <span style="font-weight: bold; color: ${booking.status === 'Cancelled' ? 'red' : (booking.status === 'Rescheduled' ? 'orange' : 'green')}">${booking.status || 'N/A'}</span></p>
+            `;
+            detailsDisplayDiv.style.display = 'block';
+            viewBtn.textContent = 'Hide Details';
+        } else {
+            detailsDisplayDiv.style.display = 'none';
+            viewBtn.textContent = 'View Details';
+        }
+    }
+
+    /**
+     * Deletes the currently selected booking from the dropdown, storing it for potential undo.
+     */
+    function deleteSelectedBooking() {
+        const selectElement = document.getElementById('bookingSelect');
+        const selectedBookingId = selectElement.value;
+
+        if (!selectedBookingId) {
+            alert('Please select a booking to delete.');
+            return;
+        }
+
+        const confirmDelete = confirm('Are you sure you want to delete the selected booking (ID: ' + selectedBookingId + ')?');
+
+        if (confirmDelete) {
+            const bookingToDelete = allBookings.find(b => b.id === selectedBookingId);
+
+            if (bookingToDelete) {
+                // Store the booking for undo
+                lastDeletedBooking = bookingToDelete;
+                localStorage.setItem('lastDeletedBooking', JSON.stringify(lastDeletedBooking));
+
+                // Filter out the booking from the main array
+                allBookings = allBookings.filter(b => b.id !== selectedBookingId);
+                localStorage.setItem('userBookings', JSON.stringify(allBookings)); // Save the updated list
+
+                alert('Booking (ID: ' + selectedBookingId + ') has been deleted. Click "Undo Last Delete" to restore it.');
+                loadBookingsForHistoryAndSelect(); // Reload everything to update dropdown and list
+            } else {
+                alert('Error: Booking not found.');
+            }
+        }
+    }
+
+    /**
+     * Restores the last deleted booking.
+     */
+    function undoLastDeletion() {
+        if (lastDeletedBooking) {
+            const confirmUndo = confirm('Are you sure you want to restore the last deleted booking (ID: ' + lastDeletedBooking.id + ')?');
+            if (confirmUndo) {
+                // Add the last deleted booking back to the main list
+                allBookings.push(lastDeletedBooking);
+                localStorage.setItem('userBookings', JSON.stringify(allBookings)); // Save the main list
+
+                // Clear the last deleted booking buffer
+                lastDeletedBooking = null;
+                localStorage.removeItem('lastDeletedBooking');
+
+                alert('Booking restored successfully!');
+                loadBookingsForHistoryAndSelect(); // Re-render the UI
+            }
+        } else {
+            alert('No recent booking to undo deletion.');
+        }
+    }
+
+    /**
+     * Clears all booking history from localStorage after confirmation.
+     * This will also clear the undo buffer.
+     */
+    function clearAllBookingHistory() {
+        const confirmClear = confirm('Are you sure you want to clear ALL your booking history? This action cannot be undone.');
+
+        if (confirmClear) {
+            localStorage.removeItem('userBookings'); // Remove the entire 'userBookings' key
+            localStorage.removeItem('lastDeletedBooking'); // Also clear the undo buffer
+            lastDeletedBooking = null; // Reset in memory
+
+            alert('All booking history has been cleared.');
+            loadBookingsForHistoryAndSelect(); // Reload everything to show empty state
+        }
+    }
+
+    /**
+     * Displays all booking history in a list of cards below the selection area.
+     * This always shows ALL bookings, regardless of what's selected in the dropdown.
+     */
+    function displayAllBookingHistoryCards() {
+        const allHistoryListDiv = document.getElementById('allBookingHistoryList');
+        allHistoryListDiv.innerHTML = ''; // Clear previous content
+
+        if (allBookings.length === 0) {
+            allHistoryListDiv.innerHTML = '<p class="no-bookings">You have no booking history yet.</p>';
+            return;
+        }
+
+        // Sort bookings by booking date (most recent first) for the overview list
+        const sortedForDisplay = [...allBookings].sort((a, b) => new Date(b.bookingDate) - new Date(a.bookingDate));
+
+        sortedForDisplay.forEach(booking => {
+            const bookingItemCard = document.createElement('div');
+            bookingItemCard.className = 'booking-item-card'; // Distinct class name
+
+            if (booking.status) {
+                bookingItemCard.classList.add(booking.status.toLowerCase());
+            }
+
+            const pickupDateTime = new Date(booking.pickupTime);
+            const bookingDateTime = new Date(booking.bookingDate);
+            const testsHtml = booking.tests.map(test => `<li><span>${test.name}</span><span>₹${test.price ? test.price.toFixed(2) : '0.00'}</span></li>`).join('');
+
+            // This card displays full details directly
+            bookingItemCard.innerHTML = `
+                <h3>
+                    <span>Booking ID: ${booking.id || 'N/A'}</span>
+                    <span class="status ${booking.status}">${booking.status || 'N/A'}</span>
+                </h3>
+                <p><strong>Name:</strong> ${booking.name}</p>
+                <p><strong>Tests:</strong></p>
+                <ul>${testsHtml}</ul>
+                <p><strong>Total Price:</strong> ₹${booking.totalPrice ? booking.totalPrice.toFixed(2) : '0.00'}</p>
+                <p><strong>Scheduled For:</strong> ${pickupDateTime.toLocaleString('en-IN', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true })}</p>
+                <p><strong>Address:</strong> ${booking.address}</p>
+                <p><strong>Phone:</strong> ${booking.phone || 'N/A'}</p>
+                <p><strong>Booked On:</strong> ${bookingDateTime.toLocaleDateString('en-IN')}</p>
+            `;
+            allHistoryListDiv.appendChild(bookingItemCard);
+        });
+    }
+</script>
+</body>
+</html>

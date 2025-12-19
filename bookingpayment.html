@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Booking & Payment Info - AI-Medica</title>
+    <style>
+         body {
+            font-family: 'Times New Roman', sans-serif;
+            margin: 0;
+            padding: 40px 20px;
+            background-color: rgb(215, 200, 242);
+            color: rgba(93, 92, 92, 0.899);
+            text-align: center;
+            line-height: 1.6;
+        }
+
+       .info-container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 700px;
+            margin: auto;
+            box-shadow: 0 0 15px rgba(0,0,0,0.15);
+            text-align: left;
+            position: relative;
+        }
+
+      .info-container h2 {
+            text-align: center;
+            color: rgb(0, 94, 255); 
+            margin-bottom: 30px; 
+            font-size: 1.8rem;
+        }
+
+       .info-container p {
+            margin-bottom: 20px; 
+            line-height: 1.8;
+            color: #333; 
+            font-size: 1.05rem; 
+        }
+
+       .info-container ul {
+            list-style-type: none;
+            margin-left: 0;
+            padding-left: 20px;
+            margin-bottom: 25px;
+            border-left: 3px solid rgb(0, 94, 255);
+            background-color: #f8faff; 
+            padding-top: 10px;
+            padding-bottom: 10px;
+            border-radius: 6px;
+        }
+
+        .info-container li {
+            margin-bottom: 10px; 
+            font-size: 1rem;
+            position: relative;
+            padding-left: 25px; 
+        }
+
+        .info-container li::before {
+            content: '•'; 
+            color: rgb(0, 94, 255); 
+            font-weight: bold;
+            display: inline-block;
+            width: 1em;
+            margin-left: -1em;
+            position: absolute;
+            left: 0;
+        }
+
+        .info-container .note {
+            font-style: italic;
+            color: #666;
+            margin-top: 30px;
+            padding-top: 15px;
+            border-top: 1px dashed #ccc;
+        }
+
+        .back-to-diagnostics-button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 12px 25px;
+            margin-top: 30px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: background-color 0.2s ease;
+            display: block; 
+            width: fit-content; 
+            margin-left: auto;
+            margin-right: auto; 
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1); 
+        }
+
+        .back-to-diagnostics-button:hover {
+            background-color: #0056b3; 
+            box-shadow: 0 6px 8px rgba(0,0,0,0.15);
+        }
+
+        .back-button {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: none;
+            border: none;
+            font-size: 2.0rem;
+            font-weight: bold;
+            cursor: pointer;
+            color: rgb(0, 72, 255); 
+            text-decoration: none;
+            padding: 5px;
+            border-radius: 5px;
+            transition: background-color 0.2s;
+        }
+
+        .back-button:hover {
+            background-color: rgba(0, 72, 255, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <div id="bookingPaymentPage" class="page-content">
+        <div class="info-container">
+            <a href="#" class="back-button" onclick="history.back(); return false;">&#8592;</a>
+
+            <h2>Booking & Payment Information</h2>
+            <p>Once you confirm your booking, you will typically be redirected to a secure payment gateway to complete your transaction. Your appointment will be finalized upon successful payment.</p>
+
+            <p>Accepted payment methods often include:</p>
+            <ul>
+                <li>Credit/Debit Cards (Visa, MasterCard, RuPay, etc.)</li>
+                <li>UPI (Google Pay, PhonePe, Paytm, BHIM, etc.)</li>
+                <li>Net Banking (from major Indian banks like SBI, HDFC, ICICI, Axis, etc.)</li>
+                <li>Popular Digital Wallets (like MobiKwik, Freecharge, OlaMoney)</li>
+                <li>*Cash on Pickup* (available for certain services/locations, if opted for during booking)</li>
+            </ul>
+            <p>You will receive an email and SMS confirmation with your booking details and payment receipt once your payment is successful and your booking is confirmed.</p>
+            <p class="note">Please note: All prices displayed are in Indian Rupees (₹) and are inclusive of applicable taxes unless otherwise stated.</p>
+
+             <button class="back-to-diagnostics-button" onclick="window.location.href='diagnostics.html'">Back to Diagnostics</button>
+        </div>
+    </div>
+
+</body>
+</html>

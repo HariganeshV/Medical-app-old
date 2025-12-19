@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Surgical & Hospital Supplies | AI-Medica</title>
+  <style>
+   body {
+  font-family: 'Times New Roman', sans-serif;
+  margin: 0;
+  padding: 40px 20px;
+  background-color: white;
+  color: rgba(93, 92, 92, 0.899);
+  text-align: center;
+}
+
+#header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 20px;
+  background-color: white;
+  z-index: 1000;
+}
+
+#header-left {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+#header-right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+#menu-icon {
+  font-size: 24px;
+  cursor: pointer;
+  color: rgb(3, 17, 75);
+}
+
+#logo-text {
+  font-size: 24px;
+  font-weight: bold;
+  color: rgb(3, 17, 75);
+  font-family: 'Times New Roman', serif;
+}
+
+.notification-wrapper {
+  position: relative;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.notification-count {
+  position: absolute;
+  top: -8px;
+  right: -10px;
+  background: red;
+  color: white;
+  font-size: 12px;
+  padding: 2px 6px;
+  border-radius: 50%;
+}
+
+.lang-select {
+  margin: 10px 0;
+  padding: 6px;
+  font-size: 0.95rem;
+  border: none;
+  border-radius: 4px;
+}
+
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: -100%;
+  height: 100%;
+  width: 240px;
+  background-color: rgb(3, 13, 55);
+  color: white;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  transition: left 0.3s ease;
+  z-index: 1001;
+  text-align: left;
+}
+
+.sidebar.show {
+  left: 0;
+}
+
+.sidebar a {
+  color: white;
+  text-decoration: none;
+  font-size: 1rem;
+  padding: 10px 0;
+}
+
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 100%;
+  background-color: rgba(0, 0, 0, 0.4);
+  display: none;
+  z-index: 1000;
+}
+
+.overlay.show {
+  display: block;
+}
+
+ #chatbot-float {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background-color: rgb(135, 240, 6);
+  color: white;
+  font-size: 24px;
+  border-radius: 50%;
+  width: 56px;
+  height: 56px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  z-index: 999;
+} 
+
+    h1 {
+      margin-bottom: 30px;
+      color:rgb(25, 46, 69);
+    }
+
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      max-width: 1000px;
+      margin: auto;
+    }
+
+    .category-button {
+      background-color: rgb(177, 186, 244);
+      color: rgb(5, 40, 79);
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: block;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .category-button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+    
+  </style>
+</head>
+<body>
+  <div id="header">
+    <div id="header-left">
+      <div id="menu-icon" onclick="toggleSidebar()">☰</div>
+      <div id="logo-text"><b>AI MEDICA</b></div>
+    </div>
+
+    <div id="header-right">
+      <div onclick="alert('View cart!')" style="cursor: pointer;">🛒</div>
+      <div class="notification-wrapper" onclick="window.location.href='notification.html'">
+        🔔<span class="notification-count" id="notificationCount">6</span>
+      </div>
+    </div>
+  </div>
+
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+<div class="sidebar" id="sidebar">
+    <a href="HomePage.html">Home</a>
+
+  <select id="language-select" class="lang-select">
+    <option value="en">English</option>
+    <option value="ta">தமிழ்</option>
+    <option value="hi">हिन्दी</option>
+  </select>
+
+  <a href="consult.html">Consult</a>
+  <a href="pharmacy.html">Pharmacy</a>
+  <a href="#">Diagnostics</a>
+  <a href="#">Blood Bank</a>
+  <a href="#">AI Assistant</a>
+  <a href="#">Ambulance Service</a>
+  <a href="#">Contact Us</a>
+  <a href="#">Feedback</a>
+</div>
+<br>
+
+  <h1> Surgical & Hospital Supplies</h1>
+
+  <div class="category-grid">
+    <a class="category-button" href="#">Syringes & Needles</a>
+    <a class="category-button" href="#">IV Supplies</a>
+    <a class="category-button" href="#">Surgical Gloves</a>
+    <a class="category-button" href="#">Face Masks & PPE Kits</a>
+    <a class="category-button" href="#">Hospital Furniture (optional for B2B)</a>
+  </div>
+
+<a href="chatbot.html" >
+  <div id="chatbot-float"> 💬 </div>
+</a>
+
+<script>
+  function toggleSidebar() {
+    const sidebar = document.getElementById("sidebar");
+    const overlay = document.getElementById("overlay");
+    sidebar.classList.toggle("show");
+    overlay.classList.toggle("show");
+  }
+  </script>
+</body>
+</html>

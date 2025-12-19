@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>AI-Medica | Smarter Healthcare</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Times New Roman', sans-serif;
+      background: white;
+      color: rgb(76, 74, 74);
+    }
+
+    header {
+      background-color: rgb(10, 17, 49);
+      color: white;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .left-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .right-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+
+    .menu-icon {
+      font-size: 24px;
+      cursor: pointer;
+    }
+
+    .toggle-switch {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 46px;
+      height: 24px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgb(187, 185, 185);
+      transition: 0.4s;
+      border-radius: 34px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 16px;
+      width: 16px;
+      left: 4px;
+      bottom: 4px;
+      background-color: white;
+      transition: 0.4s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background-color: rgb(236, 152, 35);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(22px);
+    }
+
+    .cart-wrapper {
+      position: relative;
+      font-size: 24px;
+      cursor: pointer;
+      margin-left: 16px;
+    }
+
+    .cart-count {
+      position: absolute;
+      color: white;
+      font-size: 12px;
+      padding: 2px 6px;
+      border-radius: 50%;
+      font-weight: bold;
+    }
+
+    .location-selector {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 16px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.custom-dropdown {
+  display: none;
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  background: white;
+  color: black;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  padding: 4px 0;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  z-index: 999;
+}
+
+.custom-dropdown div {
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.custom-dropdown div:hover {
+  background-color: #f0f0f0;
+}
+
+
+
+    .logo {
+  font-size: 1.6rem;
+  font-weight: bold;
+}
+
+
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: -100%;
+      height: 100%;
+      width: 240px;
+      background-color: rgb(3, 13, 55);
+      color: white;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      transition: left 0.3s ease;
+      z-index: 1001;
+    }
+
+    .sidebar.show {
+      left: 0;
+    }
+
+    .sidebar a {
+      color: white;
+      text-decoration: none;
+      font-size: 1rem;
+      padding: 10px 0;
+    }
+
+    .sidebar select {
+      margin-top: 10px;
+      padding: 6px;
+      font-weight: bold;
+    }
+
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 100%;
+      background-color: rgba(0,0,0,0.4);
+      display: none;
+      z-index: 1000;
+    }
+
+    .overlay.show {
+      display: block;
+    }
+
+    .hero {
+      text-align: center;
+      background: linear-gradient(120deg, rgb(12, 20, 55), rgba(12, 32, 52, 0.968));
+      color: white;
+      padding: 40px 20px;
+    }
+
+    .hero h2 {
+      font-size: 1.8rem;
+    }
+
+    .hero button {
+      margin-top: 20px;
+      padding: 12px 20px;
+      background-color: rgb(59, 219, 240);
+      border: none;
+      border-radius: 6px;
+      color: rgb(11, 24, 77);
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .features {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .feature-card {
+      background: white;
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .feature-card h3 {
+      color: rgb(5, 17, 67);
+    }
+
+    .testimonial-section {
+      padding: 30px 20px;
+      text-align: center;
+      background: white;
+    }
+
+    footer {
+      background-color: rgb(4, 15, 58);
+      color: white;
+      text-align: center;
+      padding: 16px;
+    }
+
+    #chatbot-float {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background-color: rgb(135, 240, 6);
+      color: white;
+      font-size: 24px;
+      border-radius: 50%;
+      width: 56px;
+      height: 56px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      z-index: 999;
+    }
+
+    @media (min-width: 768px) {
+      .features {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .feature-card {
+        width: 240px;
+      }
+    }
+   .notification-wrapper {
+  position: relative;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="left-header">
+    <div class="menu-icon" onclick="toggleSidebar()">☰</div>
+    <div class="logo">AI-Medica</div>
+
+    <div class="location-selector" onclick="toggleLocationDropdown()">
+  📍 <span id="selectedLocation"></span>
+  <div id="locationDropdown" class="custom-dropdown">
+    <div onclick="selectLocation('Chennai')">Chennai</div>
+    <div onclick="selectLocation('Bangalore')">Bangalore</div>
+    <div onclick="selectLocation('Mumbai')">Mumbai</div>
+  </div>
+</div>
+
+  </div>
+
+  <div class="right-header">
+
+   <div class="cart-wrapper" onclick="alert('Opening cart...')">
+    🛒
+    <span class="cart-count" id="cartCount"></span>
+  </div>
+
+<div class="notification-wrapper" >
+  🔔
+</div>
+</div>
+</header>
+
+
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<div class="sidebar" id="sidebar">
+  <a href="HomePage.html">Home</a>
+  <select onchange="alert('Language changed to ' + this.value)">
+    <option value="en">English</option>
+    <option value="ta">தமிழ்</option>
+    <option value="hi">हिन्दी</option>
+  </select>
+  <a href="consult.html">Consult</a>
+  <a href="pharmacy.html">Pharmacy</a>
+  <a href="diagnostics.html">Diagnostics</a>
+  <a href="chatbot.html">AI Assistant</a>
+  <a href="#">Contact Us</a>
+  <a href="#">Feedback</a>
+</div>
+
+<section class="hero">
+  <h2>Smarter Healthcare, Powered by AI</h2>
+  <p>Book consultations, order medicines, and get AI-assisted medical insights — all in one platform.</p>
+  <button onclick="window.location.href='chatbot.html'">Try AI Assistant</button>
+</section>
+
+<section class="features">
+  <div class="feature-card">
+    <h3>24x7 Doctor Consult</h3>
+    <p>Connect with specialists </p>
+  </div>
+  <div class="feature-card">
+    <h3>Online Pharmacy</h3>
+    <p>Order medicines with smart reminders and doorstep delivery.</p>
+  </div>
+  <div class="feature-card">
+    <h3>Diagnostics</h3>
+    <p>Book lab tests from home 24x7.</p>
+  </div>
+  <div class="feature-card">
+    <h3>AI Health Companion</h3>
+    <p>Symptom checker, preventive care suggestions.</p>
+  </div>
+</section>
+
+<section class="testimonial-section">
+  <h2>What Users Say</h2>
+  <p>"AI-Medica helped me manage my health easily and consult doctors quickly. It’s brilliant!"</p>
+</section>
+
+<footer>
+  <p>© 2025 AI-Medica. All rights reserved.</p>
+</footer>
+
+<a href="chatbot.html" >
+  <div id="chatbot-float"> 💬 </div>
+</a>
+
+<script>
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('show');
+    document.getElementById('overlay').classList.toggle('show');
+  }
+
+  function updateCartCount(count) {
+    document.getElementById('cartCount').textContent = count;
+  }
+
+  function toggleLocationDropdown() {
+  const dropdown = document.getElementById('locationDropdown');
+  dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+}
+
+function selectLocation(location) {
+  document.getElementById('selectedLocation').textContent = location;
+  document.getElementById('locationDropdown').style.display = 'none';
+  alert('Location set to ' + location);
+}
+
+</script>
+
+</body>
+</html>
